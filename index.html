@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>彫刻 丸太 ゲーム｜丸太ダッシュ！彫刻家から逃げろ — 無料ブラウザゲーム</title>
+<meta name="description" id="metaDesc" content="彫刻 丸太 ゲーム。あなたは丸太。森の坂を転がり落ち、ダイビングしてくる6人の彫刻家から逃げる無料ブラウザゲーム。きのこ・追い風リーフ・樹皮シールドなどのアイテム、コンボとボーナスで高得点を狙おう。" />
+<meta name="robots" content="index,follow" />
+<meta name="theme-color" content="#1d1440" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="彫刻 丸太 ゲーム｜丸太ダッシュ！彫刻家から逃げろ" />
+<meta property="og:description" content="丸太になって森の坂を転がり落ち、ダイビングする彫刻家たちから逃げる無料ブラウザゲーム。アイテム、妨害、コンボ、ボーナス満載。" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "PingFang TC", "Microsoft JhengHei", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #1d1440;
+    color: #fff;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  #stage { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #gl { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  #fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0;
+    pointer-events: none; z-index: 5;
+  }
+  /* distance huge at top centre, as in the reference game */
+  #hudCenter {
+    position: absolute; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px));
+    transform: translateX(-50%); text-align: center; pointer-events: none;
+  }
+  #hudDistWrap {
+    font-family: "Zen Maru Gothic", "PingFang TC", "Microsoft JhengHei", "Apple SD Gothic Neo", sans-serif; font-weight: 900;
+    font-size: clamp(40px, 10vw, 64px); line-height: 1.02; color: #17351f;
+    font-variant-numeric: tabular-nums; letter-spacing: .01em;
+    text-shadow: 0 2px 0 rgba(255,255,255,.35);
+  }
+  #hudDistWrap .unit { font-size: .62em; margin-left: .12em; }
+  #hudScoreWrap {
+    display: inline-block; margin-top: 2px; padding: 2px 14px 3px;
+    background: rgba(23,53,31,.55); border-radius: 999px;
+    font-size: 13px; font-weight: 800; color: #eaffea;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill {
+    background: rgba(29,20,64,.72);
+    border: 2px solid rgba(255,255,255,.22);
+    border-radius: 999px;
+    padding: 5px 14px 6px;
+    font-weight: 800; line-height: 1.15;
+    backdrop-filter: blur(4px);
+    white-space: nowrap;
+  }
+  .pill small { display:block; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #8ef0c8; }
+  .pill .val { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .pill .unit { font-size: 12px; font-weight: 700; opacity: .8; }
+  #hud .spacer { flex: 1; }
+  #diameter {
+    position: absolute; right: 12px; top: calc(62px + env(safe-area-inset-top, 0px));
+    display: flex; align-items: center; gap: 7px; padding-top: 7px; padding-bottom: 7px;
+  }
+  #diameter .lbl { font-size: 11px; font-weight: 800; letter-spacing: .1em; color:#ffd9a0; }
+  .logdot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle, #f3d9a4 0 28%, #d9a75e 29% 48%, #b97f3c 49% 68%, #7a4a21 69% 100%);
+    border: 2px solid #5d3715;
+    transition: transform .35s, opacity .35s, filter .35s;
+  }
+  .logdot.lost { transform: scale(.45) rotate(40deg); opacity: .28; filter: grayscale(.8); }
+  .iconbtn {
+    pointer-events: auto;
+    width: 44px; height: 44px; min-height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.25);
+    background: rgba(29,20,64,.72);
+    color: #fff; cursor: pointer;
+    display: grid; place-items: center;
+    backdrop-filter: blur(4px);
+  }
+  .iconbtn svg { width: 20px; height: 20px; fill: currentColor; }
+  .iconbtn:active { transform: scale(.93); }
+  #hudCombo { color: #ffd23e; font-weight: 900; }
+  #shieldBadge {
+    display: none; width: 20px; height: 20px; border-radius: 50%;
+    border: 3px solid #67e8f9; background: rgba(103,232,249,.28);
+    box-shadow: 0 0 10px rgba(103,232,249,.75);
+  }
+  #shieldBadge.on { display: block; }
+
+  /* danger meter */
+  #dangerWrap {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    top: calc(106px + env(safe-area-inset-top, 0px));
+    width: min(300px, 58vw); z-index: 5; pointer-events: none;
+    text-align: center;
+  }
+  #dangerLabel {
+    display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .18em;
+    background: rgba(29,20,64,.55); border-radius: 999px; padding: 2px 12px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.5);
+  }
+  #dangerBar {
+    height: 12px; border-radius: 999px; margin-top: 3px;
+    background: rgba(20,12,48,.55); border: 2px solid rgba(255,255,255,.35);
+    overflow: hidden;
+  }
+  #dangerFill {
+    height: 100%; width: 20%; border-radius: 999px;
+    background: linear-gradient(90deg, #57e6a9, #ffd23e 55%, #ff5d47);
+    transition: width .18s linear;
+  }
+  #banner {
+    position: absolute; left: 50%; top: 30%;
+    transform: translate(-50%,-50%) scale(.8);
+    font-family: "Zen Maru Gothic", sans-serif; font-weight: 900;
+    font-size: clamp(30px, 7vw, 58px);
+    color: #fff; text-align: center; line-height: 1.15;
+    text-shadow: 0 4px 0 #3b2070, 0 8px 24px rgba(0,0,0,.4);
+    opacity: 0; pointer-events: none; z-index: 6; white-space: nowrap;
+  }
+  #banner.show { animation: bannerpop 1.5s ease forwards; }
+  @keyframes bannerpop {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.6) rotate(-3deg); }
+    16% { opacity: 1; transform: translate(-50%,-50%) scale(1.06) rotate(1deg); }
+    26% { transform: translate(-50%,-50%) scale(1) rotate(0); }
+    78% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%,-64%) scale(1); }
+  }
+  #toast {
+    position: absolute; left: 50%; bottom: 20%;
+    transform: translateX(-50%);
+    font-weight: 800; font-size: clamp(15px, 3.4vw, 21px);
+    color: #fff; text-shadow: 0 2px 0 rgba(59,32,112,.9), 0 4px 14px rgba(0,0,0,.45);
+    opacity: 0; pointer-events: none; z-index: 6; white-space: nowrap;
+  }
+  #toast.show { animation: toastup 1.25s ease forwards; }
+  @keyframes toastup {
+    0% { opacity: 0; transform: translate(-50%, 12px); }
+    18% { opacity: 1; transform: translate(-50%, 0); }
+    75% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -18px); }
+  }
+
+  /* ---------- floating stick in the middle of the screen ----------
+     Like the reference game: press anywhere around the centre of
+     the screen and a translucent white circle appears under your
+     thumb; drag to tilt it, slide to change direction, let go and
+     it vanishes. Before the first touch a faint ghost of it waits
+     at screen centre so the control is impossible to miss. */
+  #controls {
+    position: absolute; inset: 0; z-index: 7;
+    pointer-events: none;
+  }
+  #stick {
+    position: absolute; left: 50%; top: 68%;
+    width: 168px; height: 168px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2.5px solid rgba(255,255,255,.85);
+    background: radial-gradient(circle, rgba(255,255,255,.10) 0 62%, rgba(255,255,255,.20) 100%);
+    box-shadow: 0 4px 24px rgba(20,60,20,.18);
+    pointer-events: none;
+    touch-action: none;
+    opacity: 0;
+    transition: opacity .16s ease;
+    -webkit-user-select: none; user-select: none;
+  }
+  #stick.active { opacity: 1; transition: none; }
+  #stick.idle { opacity: .55; animation: stickpulse 1.6s ease-in-out infinite; }
+  @keyframes stickpulse {
+    0%, 100% { transform: translate(-50%,-50%) scale(1); }
+    50% { transform: translate(-50%,-50%) scale(1.06); }
+  }
+  #stickRing {
+    position: absolute; inset: 34px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.35);
+    pointer-events: none;
+  }
+  .stickLbl {
+    position: absolute; z-index: 1;
+    font-size: 11px; font-weight: 800; letter-spacing: .08em;
+    color: rgba(255,255,255,.92); text-shadow: 0 1px 4px rgba(0,40,0,.65);
+    pointer-events: none; white-space: nowrap;
+  }
+  .stickLbl.up { top: 7px; left: 50%; transform: translateX(-50%); }
+  .stickLbl.down { bottom: 7px; left: 50%; transform: translateX(-50%); }
+  .stickLbl.left { left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+  .stickLbl.right { right: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+  #stickKnob {
+    position: absolute; left: 50%; top: 50%; z-index: 2;
+    width: 66px; height: 66px; margin: -33px 0 0 -33px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 42% 38%, rgba(255,255,255,.98), rgba(255,255,255,.82) 72%);
+    box-shadow: 0 3px 14px rgba(20,60,20,.30);
+    pointer-events: none;
+    will-change: transform;
+  }
+  #steerHint {
+    position: absolute; left: 50%; top: calc(68% + 98px); z-index: 7;
+    transform: translateX(-50%);
+    font-size: 13px; font-weight: 800; letter-spacing: .08em; line-height: 1.6;
+    text-align: center; white-space: nowrap;
+    color: #fff; text-shadow: 0 1px 5px rgba(0,40,0,.85);
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  #steerHint[hidden] { display: none !important; }
+  #steerHint.gone { opacity: 0; }
+  @media (max-width: 560px) {
+    #stick { width: 156px; height: 156px; }
+    #stickKnob { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+    #steerHint { top: calc(68% + 90px); font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #stick.idle { animation: none; }
+  }
+
+  /* ---------- overlays ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 10;
+    display: grid; place-items: center;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px
+             calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: radial-gradient(ellipse at 50% 38%, rgba(29,20,64,.18), rgba(16,9,44,.62) 78%);
+  }
+  /* phones: keep every card — above all the end screen and its
+     retry button — clear of the bar that covers the bottom */
+  @media (max-width: 700px) {
+    .overlay {
+      padding-bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    }
+    .card {
+      max-height: calc(100dvh - 116px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    }
+  }
+  .overlay[hidden], #hud[hidden], #controls[hidden], #dangerWrap[hidden] { display: none !important; }
+  .card {
+    width: min(520px, 100%);
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    background: linear-gradient(165deg, #2c1c66, #1d1440 70%);
+    border: 3px solid rgba(142,240,200,.5);
+    border-radius: 26px;
+    padding: 26px 26px 24px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5);
+  }
+  .kicker { font-size: 12px; font-weight: 800; letter-spacing: .3em; color: #8ef0c8; }
+  h1 {
+    font-family: "Zen Maru Gothic", sans-serif; font-weight: 900;
+    font-size: clamp(38px, 9vw, 58px); line-height: 1.08;
+    margin: 6px 0 2px;
+    text-shadow: 0 4px 0 rgba(0,0,0,.3);
+  }
+  h1 .accent { color: #ffb340; }
+  .sub { font-weight: 700; color: #d9d2ff; margin: 4px 0 16px; font-size: 15px; line-height: 1.6; }
+  .howto {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    margin: 0 0 18px; text-align: center;
+  }
+  .howto div {
+    background: rgba(255,255,255,.07);
+    border: 1.5px solid rgba(255,255,255,.14);
+    border-radius: 16px; padding: 10px 6px 9px;
+    font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #efeaff;
+  }
+  .howto b { display: block; font-size: 19px; margin-bottom: 2px; color: #ffd23e; }
+  .bigbtn {
+    font-family: "Zen Maru Gothic", sans-serif; font-weight: 900;
+    font-size: 23px; letter-spacing: .04em;
+    color: #3a1c00;
+    background: linear-gradient(180deg, #ffd23e, #ff9a2e);
+    border: none; border-radius: 999px;
+    padding: 15px 46px; min-height: 60px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #b25e00, 0 14px 28px rgba(0,0,0,.4);
+  }
+  .bigbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b25e00; }
+  .keys { margin-top: 14px; font-size: 12.5px; font-weight: 700; color: #b7abee; line-height: 1.7; }
+  kbd {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3);
+    border-bottom-width: 3px; border-radius: 6px; padding: 0 7px;
+    font-family: inherit; font-size: 12px;
+  }
+  /* compact end screen: everything, retry button included,
+     fits above the bottom bar without scrolling */
+  #overScreen .card { width: min(410px, 100%); padding: 16px 18px 16px; border-radius: 22px; }
+  #overScreen h1 { font-size: clamp(26px, 6.4vw, 36px); margin: 3px 0 0; }
+  #resultArt { width: min(118px, 31vw); margin: 0 auto 2px; display: block; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin: 9px 0 7px; }
+  .stats div {
+    background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.14);
+    border-radius: 14px; padding: 6px 4px; min-width: 0;
+  }
+  .stats small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: #8ef0c8; white-space: nowrap; }
+  .stats span { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stats .unit { font-size: 12px; opacity: .75; }
+  #verdict { font-weight: 800; color: #ffd9a0; font-size: 14.5px; margin: 0; line-height: 1.45; }
+  #bonusLine { font-size: 12.5px; font-weight: 800; color: #b7abee; margin: 0 0 11px; line-height: 1.5; }
+  #overScreen .bigbtn { font-size: 20px; padding: 11px 34px; min-height: 52px; }
+  #pauseCard .card { width: min(360px, 100%); }
+  @media (max-width: 560px) {
+    .pill .val { font-size: 16px; }
+    .pill { padding: 4px 10px 5px; }
+    #diameter .lbl { display: none; }
+    .logdot { width: 18px; height: 18px; }
+    #dangerWrap { top: calc(96px + env(safe-area-inset-top, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #banner.show, #toast.show { animation-duration: .01s; }
+  }
+  /* language selector (start + pause cards) */
+  .langRow {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    margin: 0 0 14px;
+  }
+  .langRow .langLbl {
+    flex-basis: 100%; font-size: 11px; font-weight: 800;
+    letter-spacing: .22em; color: #8ef0c8; margin-bottom: 1px;
+  }
+  .langBtn {
+    font: inherit; font-size: 12.5px; font-weight: 800;
+    color: #d9d2ff; background: rgba(255,255,255,.07);
+    border: 1.5px solid rgba(255,255,255,.20); border-radius: 999px;
+    padding: 7px 12px; min-height: 36px; cursor: pointer;
+  }
+  .langBtn[aria-pressed="true"] {
+    color: #3a1c00; background: linear-gradient(180deg, #ffd23e, #ff9a2e);
+    border-color: #ffd23e;
+  }
+  .langBtn:active { transform: scale(.95); }
+  @media (max-width: 560px) {
+    .card { padding: 18px 16px 16px; }
+    h1 { font-size: clamp(34px, 9vw, 44px); }
+    .sub { font-size: 14px; margin-bottom: 10px; }
+    .langRow { gap: 5px; margin-bottom: 10px; }
+    .langBtn { font-size: 12px; padding: 6px 10px; min-height: 34px; }
+    .howto { margin-bottom: 12px; }
+    .howto div { font-size: 11.5px; padding: 8px 5px 7px; }
+    .howto b { font-size: 16px; }
+    .bigbtn { font-size: 20px; padding: 12px 36px; min-height: 54px; }
+    .keys { font-size: 11.5px; margin-top: 10px; }
+  }
+  /* last word on card height: no card may run under the bottom
+     bar or off the top, and the start card fits whole */
+  @media (max-width: 700px) {
+    .overlay .card {
+      max-height: calc(100dvh - 116px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    }
+    #startScreen .card { padding: 14px 14px 12px; }
+    #startScreen h1 { font-size: clamp(30px, 8vw, 38px); }
+    #startScreen .sub { font-size: 13.5px; line-height: 1.45; margin-bottom: 8px; }
+    #startScreen .langRow { margin-bottom: 8px; }
+    #startScreen .langBtn { padding: 5px 9px; min-height: 31px; }
+    #startScreen .howto { margin-bottom: 10px; }
+    #startScreen .howto div { padding: 7px 5px 6px; line-height: 1.42; }
+    #startScreen .bigbtn { min-height: 52px; padding: 11px 34px; }
+    #startScreen .keys { font-size: 11px; line-height: 1.5; margin-top: 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div id="hud" hidden>
+    <button class="iconbtn" id="btnPause" aria-label="一時停止" data-i18n-aria="pauseAria">
+      <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5"/></svg>
+    </button>
+    <div id="hudCenter">
+      <div id="hudDistWrap"><span id="hudDist">0</span><span class="unit">m</span></div>
+      <div id="hudScoreWrap"><span data-i18n="score">スコア</span> <span id="hudScore">0</span><span id="hudCombo"></span></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="pill" id="diameter" title="丸太の太さ" data-i18n-title="thicknessTitle"><span class="lbl" data-i18n="thickness">太さ</span><span class="logdot"></span><span class="logdot"></span><span class="logdot"></span><span id="shieldBadge" title="樹皮シールド"></span></div>
+    <button class="iconbtn" id="btnSound" aria-label="音のオン・オフ" data-i18n-aria="soundAria"></button>
+  </div>
+
+  <div id="dangerWrap" hidden>
+    <div id="dangerLabel" data-i18n="danger3">うしろを走っている</div>
+    <div id="dangerBar"><div id="dangerFill"></div></div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="toast"></div>
+
+  <div id="steerHint" hidden data-i18n-html="steerHint">画面の真ん中を長押しして倒す<br>←→ よける　↑ 加速　↓ ブレーキ</div>
+  <div id="controls" hidden>
+    <div id="stick" role="group" aria-label="浮動スティック。画面の真ん中あたりを長押しして倒すと方向を変えられます" data-i18n-aria="stickAria">
+      <div id="stickRing"></div>
+      <span class="stickLbl up" data-i18n="accel">加速</span>
+      <span class="stickLbl down" data-i18n="brake">ブレーキ</span>
+      <span class="stickLbl left">◀</span>
+      <span class="stickLbl right">▶</span>
+      <div id="stickKnob"></div>
+    </div>
+  </div>
+
+  <!-- start -->
+  <div class="overlay" id="startScreen">
+    <div class="card">
+      <div class="kicker">MARUTA GAME</div>
+      <h1 data-i18n-html="gameTitle">丸太<span class="accent">ダッシュ！</span></h1>
+      <p class="sub" data-i18n-html="sub">あなたは丸太。森の坂を転がり落ちる。<br>うしろでは6人の彫刻家が全速力。<br>「いい木だねえ」——捕まる前に逃げ切れ。</p>
+      <div class="langRow" id="langRowStart"></div>
+      <div class="howto">
+        <div data-i18n-html="how1"><b>真ん中で操作</b>画面の真ん中を長押し<br>←→ よける　↑ 加速　↓ ブレーキ</div>
+        <div data-i18n-html="how2"><b>ダイビング！</b>飛びかかってきたら<br>横へかわせ。外した者は流される</div>
+        <div data-i18n-html="how3"><b>太さ ×3</b>捕まると削られる<br>3回で彫刻完成…</div>
+      </div>
+      <button class="bigbtn" id="btnStart" data-i18n="startBtn">転がり出す！</button>
+      <p class="keys" data-i18n-html="keys">スマホ： 画面の真ん中あたりを長押しすると白い円が出る。倒したまま指をずらすと方向が変わる<br>キーボード： <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>（<kbd>P</kbd> 一時停止）</p>
+    </div>
+  </div>
+
+  <!-- game over -->
+  <div class="overlay" id="overScreen" hidden>
+    <div class="card">
+      <div class="kicker" data-i18n="overKicker">SCULPTED…</div>
+      <h1 data-i18n-html="overTitle">彫刻にされてしまった！</h1>
+      <svg id="resultArt" viewBox="0 0 200 230" role="img" aria-label="完成したカラフルな女性像の彫刻" data-i18n-aria="resultArtAria">
+        <ellipse cx="100" cy="216" rx="58" ry="9" fill="rgba(0,0,0,.35)"/>
+        <rect x="58" y="188" width="84" height="26" rx="3" fill="#8a5a2b"/>
+        <rect x="58" y="188" width="84" height="7" fill="#a9713a"/>
+        <path d="M100 30 C84 30 76 46 78 62 L72 118 L84 188 L96 188 L100 128 L106 188 L118 188 L128 112 L124 60 C126 44 116 30 100 30Z" fill="#e8452c"/>
+        <path d="M78 62 L52 96 L62 106 L80 84Z" fill="#f2a03d"/>
+        <path d="M124 60 L150 40 L158 52 L130 78Z" fill="#2c7de8"/>
+        <path d="M84 188 L96 188 L100 128 L92 120 L84 150Z" fill="#ffd23e"/>
+        <path d="M106 188 L118 188 L128 112 L112 118 L106 150Z" fill="#57c84e"/>
+        <circle cx="100" cy="24" r="17" fill="#f3d9a4"/>
+        <path d="M83 22 C84 6 116 6 117 22 C110 14 90 14 83 22Z" fill="#7a3ce8"/>
+        <circle cx="94" cy="24" r="2.2" fill="#33241a"/><circle cx="106" cy="24" r="2.2" fill="#33241a"/>
+        <path d="M95 31 Q100 34 105 31" stroke="#33241a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M72 118 L128 112 L126 126 L74 132Z" fill="#19b8a6"/>
+        <circle cx="150" cy="44" r="7" fill="#f3d9a4"/>
+        <circle cx="57" cy="101" r="7" fill="#f3d9a4"/>
+      </svg>
+      <p id="verdict"></p>
+      <div class="stats">
+        <div><small data-i18n="statDist">逃げた距離</small><span id="finalDist">0</span><span class="unit"> m</span></div>
+        <div><small data-i18n="statScore">スコア</small><span id="finalScore">0</span></div>
+        <div><small data-i18n="statBest">自己ベスト</small><span id="finalBest">0</span><span class="unit"> m</span></div>
+      </div>
+      <p id="bonusLine"></p>
+      <button class="bigbtn" id="btnRetry" data-i18n="retryBtn">もう一度転がる</button>
+    </div>
+  </div>
+
+  <!-- pause -->
+  <div class="overlay" id="pauseScreen" hidden>
+    <div class="card">
+      <h1 style="font-size:clamp(30px,7vw,42px)" data-i18n="pauseTitle">ひと休み</h1>
+      <p class="sub" data-i18n="pauseSub">彫刻家たちも息を整えている…</p>
+      <div class="langRow" id="langRowPause"></div>
+      <button class="bigbtn" id="btnResume" data-i18n="resumeBtn">逃げ続ける</button>
+      <p class="keys"><button id="btnRestart2" style="background:none;border:none;color:#b7abee;font:inherit;font-weight:800;cursor:pointer;min-height:36px;text-decoration:underline" data-i18n="restartBtn">最初からやり直す</button></p>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(async function(){
+  async function gunzip(url){
+    let txt='';
+    for(let i=0;;i++){
+      const r=await fetch(url+'.b64.'+i);
+      if(!r.ok) break;
+      txt+=await r.text();
+    }
+    const bin=atob(txt.trim());
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    const ds=new DecompressionStream('gzip');
+    const stream=new Response(bytes.buffer).body.pipeThrough(ds);
+    return await new Response(stream).arrayBuffer();
+  }
+  try{
+    const [threeBuf, gameBuf, worldBuf, sculptBuf]=await Promise.all([
+      gunzip('three.js.gz'), gunzip('game.js.gz'), gunzip('world.glb.gz'), gunzip('sculptors.glb.gz')
+    ]);
+    window.__assetUrls={
+      asset2: URL.createObjectURL(new Blob([worldBuf],{type:'model/gltf-binary'})),
+      asset3: URL.createObjectURL(new Blob([sculptBuf],{type:'model/gltf-binary'}))
+    };
+    (0,eval)(new TextDecoder().decode(threeBuf));
+    (0,eval)(new TextDecoder().decode(gameBuf));
+  }catch(e){
+    document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:auto 12px 12px 12px;background:#fff;color:#111;padding:12px;border-radius:12px;z-index:99;font-family:sans-serif">読み込みに失敗しました。再読み込みしてください。</div>');
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
