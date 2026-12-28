@@ -37,17 +37,17 @@
   #hud {
     position: absolute; top: 0; left: 0; right: 0;
     display: flex; align-items: flex-start; gap: 8px;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0;
+    padding: calc(5px + env(safe-area-inset-top, 0px)) 10px 0;
     pointer-events: none; z-index: 5;
   }
   /* distance huge at top centre, as in the reference game */
   #hudCenter {
-    position: absolute; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px));
+    position: absolute; left: 50%; top: calc(1px + env(safe-area-inset-top, 0px));
     transform: translateX(-50%); text-align: center; pointer-events: none;
   }
   #hudDistWrap {
     font-family: "Zen Maru Gothic", "PingFang TC", "Microsoft JhengHei", "Apple SD Gothic Neo", sans-serif; font-weight: 900;
-    font-size: clamp(40px, 10vw, 64px); line-height: 1.02; color: #17351f;
+    font-size: clamp(32px, 8vw, 50px); line-height: 1.02; color: #17351f;
     font-variant-numeric: tabular-nums; letter-spacing: .01em;
     text-shadow: 0 2px 0 rgba(255,255,255,.35);
   }
@@ -72,7 +72,7 @@
   .pill .unit { font-size: 12px; font-weight: 700; opacity: .8; }
   #hud .spacer { flex: 1; }
   #diameter {
-    position: absolute; right: 12px; top: calc(62px + env(safe-area-inset-top, 0px));
+    position: absolute; right: 10px; top: calc(50px + env(safe-area-inset-top, 0px));
     display: flex; align-items: center; gap: 7px; padding-top: 7px; padding-bottom: 7px;
   }
   #diameter .lbl { font-size: 11px; font-weight: 800; letter-spacing: .1em; color:#ffd9a0; }
@@ -85,7 +85,7 @@
   .logdot.lost { transform: scale(.45) rotate(40deg); opacity: .28; filter: grayscale(.8); }
   .iconbtn {
     pointer-events: auto;
-    width: 44px; height: 44px; min-height: 44px;
+    width: 40px; height: 40px; min-height: 40px;
     border-radius: 50%;
     border: 2px solid rgba(255,255,255,.25);
     background: rgba(29,20,64,.72);
@@ -102,11 +102,15 @@
     box-shadow: 0 0 10px rgba(103,232,249,.75);
   }
   #shieldBadge.on { display: block; }
+  body.hud-hidden #hudCenter, body.hud-hidden #diameter,
+  body.hud-hidden #dangerWrap, body.hud-hidden #noticeStack,
+  body.hud-hidden #steerHint { display: none !important; }
+  #btnHud[aria-pressed="true"] { opacity: .5; }
 
   /* danger meter */
   #dangerWrap {
     position: absolute; left: 50%; transform: translateX(-50%);
-    top: calc(106px + env(safe-area-inset-top, 0px));
+    top: calc(82px + env(safe-area-inset-top, 0px));
     width: min(300px, 58vw); z-index: 5; pointer-events: none;
     text-align: center;
   }
@@ -129,8 +133,8 @@
      under the pause button, so they never cover the middle of
      the screen where the log and the sculptors are */
   #noticeStack {
-    position: absolute; left: 12px;
-    top: calc(62px + env(safe-area-inset-top, 0px));
+    position: absolute; left: 10px;
+    top: calc(50px + env(safe-area-inset-top, 0px));
     z-index: 6; pointer-events: none;
     display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
     max-width: min(320px, 58vw);
@@ -160,18 +164,20 @@
     100% { opacity: 0; transform: translateX(0); }
   }
 
-  /* ---------- floating stick in the middle of the screen ----------
-     Like the reference game: press anywhere around the centre of
-     the screen and a translucent white circle appears under your
-     thumb; drag to tilt it, slide to change direction, let go and
-     it vanishes. Before the first touch a faint ghost of it waits
-     at screen centre so the control is impossible to miss. */
+  /* ---------- floating stick ----------
+     Press anywhere on the screen and a translucent white circle
+     appears under your thumb; drag to tilt it, slide to change
+     direction, let go and it vanishes. Before the first touch a
+     faint ghost of it waits at the bottom-right corner, out of
+     the middle of the action. */
   #controls {
     position: absolute; inset: 0; z-index: 7;
     pointer-events: none;
   }
   #stick {
-    position: absolute; left: 50%; top: 68%;
+    position: absolute;
+    left: calc(100% - 104px);
+    top: calc(100% - 118px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     width: 168px; height: 168px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
@@ -215,10 +221,10 @@
     will-change: transform;
   }
   #steerHint {
-    position: absolute; left: 50%; top: calc(68% + 98px); z-index: 7;
-    transform: translateX(-50%);
+    position: absolute; right: 14px; z-index: 7;
+    top: calc(100% - 254px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     font-size: 13px; font-weight: 800; letter-spacing: .08em; line-height: 1.6;
-    text-align: center; white-space: nowrap;
+    text-align: right; white-space: nowrap;
     color: #fff; text-shadow: 0 1px 5px rgba(0,40,0,.85);
     pointer-events: none;
     transition: opacity .25s ease;
@@ -228,7 +234,7 @@
   @media (max-width: 560px) {
     #stick { width: 156px; height: 156px; }
     #stickKnob { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
-    #steerHint { top: calc(68% + 90px); font-size: 12px; }
+    #steerHint { top: calc(100% - 244px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #stick.idle { animation: none; }
@@ -323,7 +329,7 @@
     .pill { padding: 4px 10px 5px; }
     #diameter .lbl { display: none; }
     .logdot { width: 18px; height: 18px; }
-    #dangerWrap { top: calc(96px + env(safe-area-inset-top, 0px)); }
+    #dangerWrap { top: calc(76px + env(safe-area-inset-top, 0px)); }
   }
   @media (prefers-reduced-motion: reduce) {
     #banner.show, #toast.show { animation-duration: .01s; }
@@ -376,6 +382,43 @@
     #startScreen .bigbtn { min-height: 52px; padding: 11px 34px; }
     #startScreen .keys { font-size: 11px; line-height: 1.5; margin-top: 8px; }
   }
+  /* start card: the whole thing on one screen, never scrolling.
+     In an in-app browser (X/Twitter) the visible height is short,
+     so the card hugs the top and compacts as height shrinks. */
+  #startScreen {
+    place-items: start center;
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #startScreen .card {
+    overflow: hidden;
+    max-height: calc(100dvh - 18px - env(safe-area-inset-top, 0px)
+      - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  @media (max-height: 780px) {
+    #startScreen .card { padding: 12px 14px 10px; }
+    #startScreen .kicker { font-size: 10px; }
+    #startScreen h1 { font-size: clamp(28px, 7.5vw, 36px); margin: 2px 0 0; }
+    #startScreen .sub { font-size: 13px; line-height: 1.4; margin-bottom: 7px; }
+    #startScreen .langRow { margin-bottom: 7px; gap: 4px; }
+    #startScreen .langBtn { font-size: 11px; padding: 4px 8px; min-height: 28px; }
+    #startScreen .howto { margin-bottom: 8px; gap: 6px; }
+    #startScreen .howto div { font-size: 11px; padding: 6px 4px 5px; line-height: 1.38; }
+    #startScreen .howto b { font-size: 14.5px; }
+    #startScreen .bigbtn { min-height: 48px; padding: 10px 32px; font-size: 19px; }
+    #startScreen .keys { display: none; }
+  }
+  @media (max-height: 580px) {
+    #startScreen .card { padding: 9px 12px 8px; border-radius: 20px; }
+    #startScreen .kicker { display: none; }
+    #startScreen h1 { font-size: 26px; }
+    #startScreen .sub { font-size: 12px; line-height: 1.35; margin-bottom: 5px; }
+    #startScreen .langLbl { display: none; }
+    #startScreen .langBtn { font-size: 10.5px; padding: 3px 7px; min-height: 25px; }
+    #startScreen .howto div { font-size: 10px; padding: 5px 3px 4px; }
+    #startScreen .howto b { font-size: 12.5px; margin-bottom: 0; }
+    #startScreen .bigbtn { min-height: 44px; padding: 8px 28px; font-size: 17px; }
+  }
 </style>
 </head>
 <body>
@@ -394,6 +437,7 @@
     </div>
     <div class="spacer"></div>
     <div class="pill" id="diameter" title="丸太の太さ" data-i18n-title="thicknessTitle"><span class="lbl" data-i18n="thickness">太さ</span><span class="logdot"></span><span class="logdot"></span><span class="logdot"></span><span id="shieldBadge" title="樹皮シールド"></span></div>
+    <button class="iconbtn" id="btnHud" aria-label="距離・スコアなどの表示を隠す" aria-pressed="false"></button>
     <button class="iconbtn" id="btnSound" aria-label="音のオン・オフ" data-i18n-aria="soundAria"></button>
   </div>
 
@@ -407,9 +451,9 @@
     <div id="toast"></div>
   </div>
 
-  <div id="steerHint" hidden data-i18n-html="steerHint">画面の真ん中を長押しして倒す<br>←→ よける　↑ 加速　↓ ブレーキ</div>
+  <div id="steerHint" hidden data-i18n-html="steerHint">画面のどこでも長押しして倒す<br>←→ よける　↑ 加速　↓ ブレーキ</div>
   <div id="controls" hidden>
-    <div id="stick" role="group" aria-label="浮動スティック。画面の真ん中あたりを長押しして倒すと方向を変えられます" data-i18n-aria="stickAria">
+    <div id="stick" role="group" aria-label="浮動スティック。画面のどこでも長押しして倒すと方向を変えられます" data-i18n-aria="stickAria">
       <div id="stickRing"></div>
       <span class="stickLbl up" data-i18n="accel">加速</span>
       <span class="stickLbl down" data-i18n="brake">ブレーキ</span>
@@ -427,7 +471,7 @@
       <p class="sub" data-i18n-html="sub">あなたは丸太。森の坂を転がり落ちる。<br>うしろでは6人の彫刻家が全速力。<br>「いい木だねえ」——捕まる前に逃げ切れ。</p>
       <div class="langRow" id="langRowStart"></div>
       <div class="howto">
-        <div data-i18n-html="how1"><b>真ん中で操作</b>画面の真ん中を長押し<br>←→ よける　↑ 加速　↓ ブレーキ</div>
+        <div data-i18n-html="how1"><b>どこでも操作</b>画面のどこでも長押し<br>←→ よける　↑ 加速　↓ ブレーキ</div>
         <div data-i18n-html="how2"><b>ダイビング！</b>飛びかかってきたら<br>横へかわせ。外した者は流される</div>
         <div data-i18n-html="how3"><b>太さ ×3</b>捕まると削られる<br>3回で彫刻完成…</div>
       </div>
