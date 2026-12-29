@@ -56,7 +56,7 @@
     display: inline-block; margin-top: 2px; padding: 2px 14px 3px;
     background: rgba(23,53,31,.55); border-radius: 999px;
     font-size: 13px; font-weight: 800; color: #eaffea;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .pill {
     background: rgba(29,20,64,.72);
@@ -433,7 +433,7 @@
     </button>
     <div id="hudCenter">
       <div id="hudDistWrap"><span id="hudDist">0</span><span class="unit">m</span></div>
-      <div id="hudScoreWrap"><span data-i18n="score">スコア</span> <span id="hudScore">0</span><span id="hudCombo"></span></div>
+      <div id="hudScoreWrap"><span id="hudStage"></span><span data-i18n="score">スコア</span> <span id="hudScore">0</span><span id="hudCombo"></span></div>
     </div>
     <div class="spacer"></div>
     <div class="pill" id="diameter" title="丸太の太さ" data-i18n-title="thicknessTitle"><span class="lbl" data-i18n="thickness">太さ</span><span class="logdot"></span><span class="logdot"></span><span class="logdot"></span><span id="shieldBadge" title="樹皮シールド"></span></div>
