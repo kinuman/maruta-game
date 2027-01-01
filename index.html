@@ -53,9 +53,9 @@
   }
   #hudDistWrap .unit { font-size: .62em; margin-left: .12em; }
   #hudScoreWrap {
-    display: inline-block; margin-top: 2px; padding: 2px 14px 3px;
+    display: inline-block; margin-top: 1px; padding: 1px 9px 2px;
     background: rgba(23,53,31,.55); border-radius: 999px;
-    font-size: 13px; font-weight: 800; color: #eaffea;
+    font-size: 11.5px; font-weight: 800; color: #eaffea;
     font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .pill {
@@ -77,7 +77,7 @@
   }
   #diameter .lbl { font-size: 11px; font-weight: 800; letter-spacing: .1em; color:#ffd9a0; }
   .logdot {
-    width: 22px; height: 22px; border-radius: 50%;
+    width: 17px; height: 17px; border-radius: 50%;
     background: radial-gradient(circle, #f3d9a4 0 28%, #d9a75e 29% 48%, #b97f3c 49% 68%, #7a4a21 69% 100%);
     border: 2px solid #5d3715;
     transition: transform .35s, opacity .35s, filter .35s;
@@ -110,17 +110,17 @@
   /* danger meter */
   #dangerWrap {
     position: absolute; left: 50%; transform: translateX(-50%);
-    top: calc(82px + env(safe-area-inset-top, 0px));
-    width: min(300px, 58vw); z-index: 5; pointer-events: none;
+    top: calc(88px + env(safe-area-inset-top, 0px));
+    width: min(210px, 42vw); z-index: 5; pointer-events: none;
     text-align: center;
   }
   #dangerLabel {
-    display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .18em;
+    display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
     background: rgba(29,20,64,.55); border-radius: 999px; padding: 2px 12px;
     text-shadow: 0 1px 3px rgba(0,0,0,.5);
   }
   #dangerBar {
-    height: 12px; border-radius: 999px; margin-top: 3px;
+    height: 8px; border-radius: 999px; margin-top: 2px;
     background: rgba(20,12,48,.55); border: 2px solid rgba(255,255,255,.35);
     overflow: hidden;
   }
@@ -136,25 +136,25 @@
     position: absolute; left: 10px;
     top: calc(50px + env(safe-area-inset-top, 0px));
     z-index: 6; pointer-events: none;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-    max-width: min(320px, 58vw);
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    max-width: min(240px, 46vw);
   }
   #banner, #toast {
     display: none;
     background: rgba(29,20,64,.72);
-    border: 2px solid rgba(255,255,255,.22);
+    border: 1px solid rgba(255,255,255,.22);
     border-radius: 999px;
-    padding: 4px 12px 5px;
+    padding: 2px 9px 3px;
     color: #fff; line-height: 1.3; text-align: left;
     backdrop-filter: blur(4px);
     opacity: 0;
   }
   #banner {
     font-family: "Zen Maru Gothic", sans-serif; font-weight: 900;
-    font-size: clamp(16px, 4.4vw, 20px); color: #ffd23e;
+    font-size: clamp(12.5px, 3.4vw, 15px); color: #ffd23e;
     white-space: nowrap;
   }
-  #toast { font-weight: 800; font-size: clamp(12.5px, 3.2vw, 14px); }
+  #toast { font-weight: 800; font-size: clamp(11px, 2.8vw, 12px); }
   #banner.show { display: block; animation: noticein 1.5s ease forwards; }
   #toast.show { display: block; animation: noticein 1.25s ease forwards; }
   @keyframes noticein {
