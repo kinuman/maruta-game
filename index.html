@@ -21,7 +21,11 @@
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body {
     font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "PingFang TC", "Microsoft JhengHei", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    background: #1d1440;
+    /* first paint is already the snowy slope (thin sky band on
+       top, blue-grey snow below), never a blank screen while
+       the game code and models stream in */
+    background: linear-gradient(180deg, #5f8fbc 0%, #9dbfdd 13%,
+                #a9c2dc 14%, #779abd 100%);
     color: #fff;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     user-select: none;
@@ -381,13 +385,13 @@
   <canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
 
-  <div id="hud" hidden>
+  <div id="hud">
     <button class="iconbtn" id="btnPause" aria-label="一時停止" data-i18n-aria="pauseAria">
       <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5"/></svg>
     </button>
     <div id="hudCenter">
       <div id="hudDistWrap"><span id="hudDist">0</span><span class="unit">m</span></div>
-      <div id="hudScoreWrap"><span id="hudStage"></span><span data-i18n="score">スコア</span> <span id="hudScore">0</span><span id="hudCombo"></span></div>
+      <div id="hudScoreWrap"><span id="hudStage">STAGE 1 ・ </span><span data-i18n="score">スコア</span> <span id="hudScore">0</span><span id="hudCombo"></span></div>
     </div>
     <div class="spacer"></div>
     <div class="pill" id="diameter" title="丸太の太さ" data-i18n-title="thicknessTitle"><span class="lbl" data-i18n="thickness">太さ</span><span class="logdot"></span><span class="logdot"></span><span class="logdot"></span><span id="shieldBadge" title="樹皮シールド"></span></div>
@@ -395,7 +399,7 @@
     <button class="iconbtn" id="btnSound" aria-label="音のオン・オフ" data-i18n-aria="soundAria"></button>
   </div>
 
-  <div id="dangerWrap" hidden>
+  <div id="dangerWrap">
     <div id="dangerLabel" data-i18n="danger3">うしろを走っている</div>
     <div id="dangerBar"><div id="dangerFill"></div></div>
   </div>
@@ -405,8 +409,8 @@
     <div id="toast"></div>
   </div>
 
-  <div id="steerHint" hidden data-i18n-html="steerHint">画面のどこでも長押しして倒す<br>←→ よける　↑ 加速　↓ ブレーキ</div>
-  <div id="controls" hidden>
+  <div id="steerHint" data-i18n-html="steerHint">画面のどこでも長押しして倒す<br>←→ よける　↑ 加速　↓ ブレーキ</div>
+  <div id="controls">
     <div id="stick" role="group" aria-label="浮動スティック。画面のどこでも長押しして倒すと方向を変えられます" data-i18n-aria="stickAria">
       <div id="stickRing"></div>
       <span class="stickLbl up" data-i18n="accel">加速</span>
@@ -467,7 +471,9 @@
 (async function(){
   async function gunzip(url){
     let txt='';
-    for(let i=0;;i++){ const r=await fetch(url+'.b64.'+i); if(!r.ok) break; txt+=await r.text(); }
+    // no-cache: revalidate every chunk, so a reload right after
+    // an upload can never mix old and new chunks from the cache
+    for(let i=0;;i++){ const r=await fetch(url+'.b64.'+i,{cache:'no-cache'}); if(!r.ok) break; txt+=await r.text(); }
     const bin=atob(txt.trim()); const bytes=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
     const ds=new DecompressionStream('gzip');
@@ -475,8 +481,23 @@
     return await new Response(stream).arrayBuffer();
   }
   try{
-    const [threeBuf, gameBuf, worldBuf, sculptBuf]=await Promise.all([gunzip('three.js.gz'),gunzip('game.js.gz'),gunzip('world.glb.gz'),gunzip('sculptors.glb.gz')]);
-    window.__assetUrls={asset2:URL.createObjectURL(new Blob([worldBuf],{type:'model/gltf-binary'})),asset3:URL.createObjectURL(new Blob([sculptBuf],{type:'model/gltf-binary'}))};
+    // Start the game as soon as the code arrives: the 2D slope,
+    // log and sculptors are on screen from the first frame.
+    // The modelled world / sculptors stream in behind it and
+    // swap in when ready (game.js waits on __assetReady), so
+    // opening the page never sits on a blank screen and the
+    // distance never runs unseen behind a loading wait.
+    window.__assetUrls={};
+    const asset=function(key,url){
+      return gunzip(url).then(function(buf){
+        const u=URL.createObjectURL(new Blob([buf],{type:'model/gltf-binary'}));
+        window.__assetUrls[key]=u;
+        return u;
+      }).catch(function(e){ console.warn(key+' load failed',e); return null; });
+    };
+    window.__assetReady={asset2:asset('asset2','world.glb.gz'),
+                         asset3:asset('asset3','sculptors.glb.gz')};
+    const [threeBuf, gameBuf]=await Promise.all([gunzip('three.js.gz'),gunzip('game.js.gz')]);
     (0,eval)(new TextDecoder().decode(threeBuf));
     (0,eval)(new TextDecoder().decode(gameBuf));
   }catch(e){ console.error(e); }
