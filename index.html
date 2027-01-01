@@ -367,57 +367,11 @@
     .keys { font-size: 11.5px; margin-top: 10px; }
   }
   /* last word on card height: no card may run under the bottom
-     bar or off the top, and the start card fits whole */
+     bar or off the top, and the card fits whole */
   @media (max-width: 700px) {
     .overlay .card {
       max-height: calc(100dvh - 116px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     }
-    #startScreen .card { padding: 14px 14px 12px; }
-    #startScreen h1 { font-size: clamp(30px, 8vw, 38px); }
-    #startScreen .sub { font-size: 13.5px; line-height: 1.45; margin-bottom: 8px; }
-    #startScreen .langRow { margin-bottom: 8px; }
-    #startScreen .langBtn { padding: 5px 9px; min-height: 31px; }
-    #startScreen .howto { margin-bottom: 10px; }
-    #startScreen .howto div { padding: 7px 5px 6px; line-height: 1.42; }
-    #startScreen .bigbtn { min-height: 52px; padding: 11px 34px; }
-    #startScreen .keys { font-size: 11px; line-height: 1.5; margin-top: 8px; }
-  }
-  /* start card: the whole thing on one screen, never scrolling.
-     In an in-app browser (X/Twitter) the visible height is short,
-     so the card hugs the top and compacts as height shrinks. */
-  #startScreen {
-    place-items: start center;
-    padding-top: calc(8px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-  }
-  #startScreen .card {
-    overflow: hidden;
-    max-height: calc(100dvh - 18px - env(safe-area-inset-top, 0px)
-      - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-  }
-  @media (max-height: 780px) {
-    #startScreen .card { padding: 12px 14px 10px; }
-    #startScreen .kicker { font-size: 10px; }
-    #startScreen h1 { font-size: clamp(28px, 7.5vw, 36px); margin: 2px 0 0; }
-    #startScreen .sub { font-size: 13px; line-height: 1.4; margin-bottom: 7px; }
-    #startScreen .langRow { margin-bottom: 7px; gap: 4px; }
-    #startScreen .langBtn { font-size: 11px; padding: 4px 8px; min-height: 28px; }
-    #startScreen .howto { margin-bottom: 8px; gap: 6px; }
-    #startScreen .howto div { font-size: 11px; padding: 6px 4px 5px; line-height: 1.38; }
-    #startScreen .howto b { font-size: 14.5px; }
-    #startScreen .bigbtn { min-height: 48px; padding: 10px 32px; font-size: 19px; }
-    #startScreen .keys { display: none; }
-  }
-  @media (max-height: 580px) {
-    #startScreen .card { padding: 9px 12px 8px; border-radius: 20px; }
-    #startScreen .kicker { display: none; }
-    #startScreen h1 { font-size: 26px; }
-    #startScreen .sub { font-size: 12px; line-height: 1.35; margin-bottom: 5px; }
-    #startScreen .langLbl { display: none; }
-    #startScreen .langBtn { font-size: 10.5px; padding: 3px 7px; min-height: 25px; }
-    #startScreen .howto div { font-size: 10px; padding: 5px 3px 4px; }
-    #startScreen .howto b { font-size: 12.5px; margin-bottom: 0; }
-    #startScreen .bigbtn { min-height: 44px; padding: 8px 28px; font-size: 17px; }
   }
 </style>
 </head>
@@ -460,23 +414,6 @@
       <span class="stickLbl left">◀</span>
       <span class="stickLbl right">▶</span>
       <div id="stickKnob"></div>
-    </div>
-  </div>
-
-  <!-- start -->
-  <div class="overlay" id="startScreen">
-    <div class="card">
-      <div class="kicker">MARUTA GAME</div>
-      <h1 data-i18n-html="gameTitle">丸太<span class="accent">ダッシュ！</span></h1>
-      <p class="sub" data-i18n-html="sub">あなたは丸太。森の坂を転がり落ちる。<br>うしろでは6人の彫刻家が全速力。<br>「いい木だねえ」——捕まる前に逃げ切れ。</p>
-      <div class="langRow" id="langRowStart"></div>
-      <div class="howto">
-        <div data-i18n-html="how1"><b>どこでも操作</b>画面のどこでも長押し<br>←→ よける　↑ 加速　↓ ブレーキ</div>
-        <div data-i18n-html="how2"><b>ダイビング！</b>飛びかかってきたら<br>横へかわせ。外した者は流される</div>
-        <div data-i18n-html="how3"><b>太さ ×3</b>捕まると削られる<br>3回で彫刻完成…</div>
-      </div>
-      <button class="bigbtn" id="btnStart" data-i18n="startBtn">転がり出す！</button>
-      <p class="keys" data-i18n-html="keys">スマホ： 画面の真ん中あたりを長押しすると白い円が出る。倒したまま指をずらすと方向が変わる<br>キーボード： <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>（<kbd>P</kbd> 一時停止）</p>
     </div>
   </div>
 
