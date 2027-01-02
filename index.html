@@ -51,13 +51,13 @@
   }
   #hudDistWrap {
     font-family: "Zen Maru Gothic", "PingFang TC", "Microsoft JhengHei", "Apple SD Gothic Neo", sans-serif; font-weight: 900;
-    font-size: clamp(32px, 8vw, 50px); line-height: 1.02; color: #17351f;
+    font-size: clamp(40px, 10.5vw, 58px); line-height: 1.02; color: #17351f;
     font-variant-numeric: tabular-nums; letter-spacing: .01em;
     text-shadow: 0 2px 0 rgba(255,255,255,.35);
   }
   #hudDistWrap .unit { font-size: .62em; margin-left: .12em; }
   #hudScoreWrap {
-    display: inline-block; margin-top: 1px; padding: 1px 9px 2px;
+    display: none; /* distance only: score/combo stay off-screen */ margin-top: 1px; padding: 1px 9px 2px;
     background: rgba(23,53,31,.55); border-radius: 999px;
     font-size: 11.5px; font-weight: 800; color: #eaffea;
     font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -76,12 +76,12 @@
   .pill .unit { font-size: 12px; font-weight: 700; opacity: .8; }
   #hud .spacer { flex: 1; }
   #diameter {
-    position: absolute; right: 10px; top: calc(50px + env(safe-area-inset-top, 0px));
+    position: absolute; right: 8px; top: calc(44px + env(safe-area-inset-top, 0px));
     display: flex; align-items: center; gap: 7px; padding-top: 7px; padding-bottom: 7px;
   }
   #diameter .lbl { font-size: 11px; font-weight: 800; letter-spacing: .1em; color:#ffd9a0; }
   .logdot {
-    width: 17px; height: 17px; border-radius: 50%;
+    width: 12px; height: 12px; border-radius: 50%;
     background: radial-gradient(circle, #f3d9a4 0 28%, #d9a75e 29% 48%, #b97f3c 49% 68%, #7a4a21 69% 100%);
     border: 2px solid #5d3715;
     transition: transform .35s, opacity .35s, filter .35s;
@@ -89,7 +89,7 @@
   .logdot.lost { transform: scale(.45) rotate(40deg); opacity: .28; filter: grayscale(.8); }
   .iconbtn {
     pointer-events: auto;
-    width: 40px; height: 40px; min-height: 40px;
+    width: 32px; height: 32px; min-height: 32px; opacity: .82;
     border-radius: 50%;
     border: 2px solid rgba(255,255,255,.25);
     background: rgba(29,20,64,.72);
@@ -97,7 +97,7 @@
     display: grid; place-items: center;
     backdrop-filter: blur(4px);
   }
-  .iconbtn svg { width: 20px; height: 20px; fill: currentColor; }
+  .iconbtn svg { width: 16px; height: 16px; fill: currentColor; }
   .iconbtn:active { transform: scale(.93); }
   #hudCombo { color: #ffd23e; font-weight: 900; }
   #shieldBadge {
@@ -113,6 +113,7 @@
 
   /* danger meter */
   #dangerWrap {
+    display: none; /* the pack itself shows the danger */
     position: absolute; left: 50%; transform: translateX(-50%);
     top: calc(88px + env(safe-area-inset-top, 0px));
     width: min(210px, 42vw); z-index: 5; pointer-events: none;
@@ -138,7 +139,7 @@
      the screen where the log and the sculptors are */
   #noticeStack {
     position: absolute; left: 10px;
-    top: calc(50px + env(safe-area-inset-top, 0px));
+    top: calc(44px + env(safe-area-inset-top, 0px));
     z-index: 6; pointer-events: none;
     display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
     max-width: min(200px, 38vw);
@@ -182,11 +183,11 @@
     position: absolute;
     left: calc(100% - 104px);
     top: calc(100% - 118px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    width: 168px; height: 168px;
+    width: 104px; height: 104px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    border: 2.5px solid rgba(255,255,255,.85);
-    background: radial-gradient(circle, rgba(255,255,255,.10) 0 62%, rgba(255,255,255,.20) 100%);
+    border: 2px solid rgba(255,255,255,.55);
+    background: radial-gradient(circle, rgba(255,255,255,.05) 0 62%, rgba(255,255,255,.10) 100%);
     box-shadow: 0 4px 24px rgba(20,60,20,.18);
     pointer-events: none;
     touch-action: none;
@@ -194,18 +195,19 @@
     transition: opacity .16s ease;
     -webkit-user-select: none; user-select: none;
   }
-  #stick.active { opacity: 1; transition: none; }
-  #stick.idle { opacity: .55; animation: stickpulse 1.6s ease-in-out infinite; }
+  #stick.active { opacity: .75; transition: none; }
+  #stick.idle { opacity: .32; animation: stickpulse 1.6s ease-in-out infinite; }
   @keyframes stickpulse {
     0%, 100% { transform: translate(-50%,-50%) scale(1); }
     50% { transform: translate(-50%,-50%) scale(1.06); }
   }
   #stickRing {
-    position: absolute; inset: 34px; border-radius: 50%;
+    position: absolute; inset: 22px; border-radius: 50%;
     border: 1.5px solid rgba(255,255,255,.35);
     pointer-events: none;
   }
   .stickLbl {
+    display: none;
     position: absolute; z-index: 1;
     font-size: 11px; font-weight: 800; letter-spacing: .08em;
     color: rgba(255,255,255,.92); text-shadow: 0 1px 4px rgba(0,40,0,.65);
@@ -217,14 +219,15 @@
   .stickLbl.right { right: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; }
   #stickKnob {
     position: absolute; left: 50%; top: 50%; z-index: 2;
-    width: 66px; height: 66px; margin: -33px 0 0 -33px;
+    width: 42px; height: 42px; margin: -21px 0 0 -21px;
     border-radius: 50%;
-    background: radial-gradient(circle at 42% 38%, rgba(255,255,255,.98), rgba(255,255,255,.82) 72%);
+    background: radial-gradient(circle at 42% 38%, rgba(255,255,255,.75), rgba(255,255,255,.5) 72%);
     box-shadow: 0 3px 14px rgba(20,60,20,.30);
     pointer-events: none;
     will-change: transform;
   }
   #steerHint {
+    display: none; /* no instruction text over the slope */
     position: absolute; right: 14px; z-index: 7;
     top: calc(100% - 254px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     font-size: 13px; font-weight: 800; letter-spacing: .08em; line-height: 1.6;
@@ -236,8 +239,8 @@
   #steerHint[hidden] { display: none !important; }
   #steerHint.gone { opacity: 0; }
   @media (max-width: 560px) {
-    #stick { width: 156px; height: 156px; }
-    #stickKnob { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+    #stick { width: 104px; height: 104px; }
+    #stickKnob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
     #steerHint { top: calc(100% - 244px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
